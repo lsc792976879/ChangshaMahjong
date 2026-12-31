@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="330" viewBox="0 0 240 330">
+  <defs><linearGradient id="bone" x2=".2" y2="1"><stop stop-color="#fffef7"/><stop offset=".65" stop-color="#fffdf3"/><stop offset="1" stop-color="#ecdfc5"/></linearGradient></defs>
+  <rect width="240" height="330" fill="url(#bone)"/><g transform="translate(120 84) rotate(0) scale(1.13)" fill="#007453">
+ <path d="M-17 -47 Q0 -55 17 -47 L14 -37 Q10 -19 15 -6 L19 0 14 6 Q10 26 17 47 Q0 54 -17 47 Q-10 20 -14 6 L-19 0 -15 -6 Q-10 -20 -17 -47Z"/>
+ <path stroke="#fffde9" stroke-width="3.5" d="M-6 -39V-8M-6 9V40M-14 0H14"/></g><g transform="translate(64 230) rotate(0) scale(1.15)" fill="#007453">
+ <path d="M-17 -47 Q0 -55 17 -47 L14 -37 Q10 -19 15 -6 L19 0 14 6 Q10 26 17 47 Q0 54 -17 47 Q-10 20 -14 6 L-19 0 -15 -6 Q-10 -20 -17 -47Z"/>
+ <path stroke="#fffde9" stroke-width="3.5" d="M-6 -39V-8M-6 9V40M-14 0H14"/></g><g transform="translate(176 230) rotate(0) scale(1.15)" fill="#007453">
+ <path d="M-17 -47 Q0 -55 17 -47 L14 -37 Q10 -19 15 -6 L19 0 14 6 Q10 26 17 47 Q0 54 -17 47 Q-10 20 -14 6 L-19 0 -15 -6 Q-10 -20 -17 -47Z"/>
+ <path stroke="#fffde9" stroke-width="3.5" d="M-6 -39V-8M-6 9V40M-14 0H14"/></g></svg>

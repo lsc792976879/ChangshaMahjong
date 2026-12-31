@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="330" viewBox="0 0 240 330">
+  <defs><linearGradient id="bone" x2=".2" y2="1"><stop stop-color="#fffef7"/><stop offset=".65" stop-color="#fffdf3"/><stop offset="1" stop-color="#ecdfc5"/></linearGradient></defs>
+  <rect width="240" height="330" fill="url(#bone)"/><g text-anchor="middle" font-family="KaiTi,STKaiti,SimSun,serif" font-weight="900" stroke-width="4" paint-order="stroke">
+ <text x="120" y="144" font-size="153" fill="#102452" stroke="#102452">五</text>
+ <text x="120" y="290" font-size="154" fill="#c31625" stroke="#c31625">萬</text></g></svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 112">
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5c5"/><stop offset="1" stop-color="#f5ac4e"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdf87"/><stop offset="1" stop-color="#f36d29"/></linearGradient>
+</defs>
+<circle cx="110" cy="52" r="48" fill="none" stroke="#efbb67" stroke-width="1.6" stroke-dasharray="180 130" transform="rotate(159 110 52)"/>
+<circle cx="110" cy="52" r="42" fill="url(#sun)"/>
+<g fill="#412619" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round">
+ <path d="M87 44h46v21H87zM76 66h68v20H76z"/>
+ <path d="M110 15Q108 31 84 39Q73 42 65 36Q73 49 90 47H130Q147 49 155 36Q147 42 136 39Q112 31 110 15Z"/>
+ <path d="M89 51Q69 64 48 54Q58 72 85 69H135Q162 72 172 54Q151 64 131 51Z"/>
+</g>
+<path fill="#ffe5a0" d="M95 48h5v7h-5zm12 0h6v7h-6zm13 0h5v7h-5zM82 71h4v13h-4zm9 0h3v13h-3zm9 0h4v13h-4zm16 0h4v13h-4zm10 0h3v13h-3zm8 0h4v13h-4z"/>
+<g fill="none" stroke="#ffda89" stroke-linecap="round">
+ <path stroke-width="2.5" d="M69 85H151M58 90H162M39 90H51M169 90H181"/>
+ <path stroke-width="1.8" d="M76 96h38m8 0h24m-53 6h34m-23 5h12M13 73h41m112 0h41M29 67h13m136 0h13"/>
+</g>
+</svg>

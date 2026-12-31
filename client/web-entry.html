@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#432619">
+<title>长沙麻将</title>
+<style>
+:root{--river-art:url("data:image/webp;base64,__FIRST__")}
+body{margin:0}
+#download-scene{position:fixed;inset:0;z-index:30000;color:#fff1cb;background:linear-gradient(#36171030,#32160ed9),var(--river-art) center/cover #442719;display:grid;place-items:center;text-align:center;font:600 clamp(15px,1.25vw,26px)/1.6 system-ui}
+#download-scene h1{font:800 3.3em/1.25 KaiTi,serif;text-shadow:0 3px 10px #361610;letter-spacing:.12em;margin:0 0 .6em}
+#download-scene section{width:min(78vw,26em)}
+#download-scene label{display:flex;justify-content:space-between;text-shadow:0 1px 5px #210e06;font-variant-numeric:tabular-nums}
+#download-scene progress{display:block;width:100%;height:.68em;border:none;border-radius:1em;overflow:hidden;appearance:none;background:#402315cc;box-shadow:0 0 0 1px #f3b565;margin:.55em 0 1.2em;accent-color:#ffad39}
+#download-scene progress::-webkit-progress-bar{background:transparent}
+#download-scene progress::-webkit-progress-value{background:linear-gradient(90deg,#ff811c,#ffdb73);border-radius:1em}
+#download-scene button{font:inherit;color:#67290b;border:1px solid #ffe2ac;background:linear-gradient(#fff3ca,#ffb456);border-radius:1em;padding:.3em 1.8em;cursor:pointer}
+#apk-download{display:none;position:fixed;z-index:30001;top:max(3vh,env(safe-area-inset-top));right:max(5vw,env(safe-area-inset-right));align-items:center;gap:6px;box-sizing:border-box;padding:8px 14px;border-radius:24px;border:1px solid #f8cb87;background:linear-gradient(125deg,#663617f7,#31180fef);color:#fff0c9;text-decoration:none;box-shadow:0 4px 14px #1a0b0544;font:700 14px/1.3 system-ui;white-space:nowrap}
+#download-scene~#apk-download,#app:has(>.lobby)~#apk-download,dialog.account-panel header>#apk-download{display:flex}
+#apk-download:focus-visible{outline:3px solid #ffca70;outline-offset:3px}
+#apk-download:hover{border-color:white;background-color:#813804}
+#apk-download .apk-qr,#apk-download small,#apk-download .scan-label{display:none}
+#apk-download .phone{width:1.3em;height:1.3em;color:#ffcc80}
+dialog.account-panel header>#apk-download{position:static;margin-left:auto;font-size:13px;padding:6px 10px}
+@media(min-width:900px) and (min-height:540px){
+ #apk-download,dialog.account-panel header>#apk-download{position:fixed;gap:.85em;padding:.47em .47em .47em 1em;border-radius:1em;font-size:clamp(16px,2.25vh,26px);background:repeating-radial-gradient(circle at 0% 135%,#ffd68e0b 0 1px,transparent 2px 10px),linear-gradient(120deg,#6b351bef,#2f170ff7)}
+ dialog.account-panel header>#apk-download{zoom:calc(1 / var(--desktop-scale,1))}
+ #apk-download .apk-qr{display:block;width:clamp(94px,16vh,205px);height:auto;border-radius:.55em}
+ dialog.account-panel header>#apk-download{top:50%;right:4vw;transform:translateY(-50%);flex-direction:column-reverse;padding:.5em .5em .8em;gap:.55em;text-align:center}
+ dialog.account-panel header>#apk-download .apk-qr{width:min(16vw,24vh,246px)}
+ #app:has(>.lobby)~#apk-download{top:2vh}
+ #app:has(>.lobby)~#apk-download .apk-qr{width:clamp(90px,14vh,205px)}
+ #apk-download .scan-label{display:block;font-size:1.1em}
+ #apk-download .direct-label,#apk-download .phone{display:none}
+ #apk-download small{display:block;color:#ffd69e;font-size:.73em;margin-top:.4em;font-weight:500}
+}
+@media(orientation:portrait){
+ #app:has(>.lobby)~#apk-download{top:max(105px,env(safe-area-inset-top) + 98px);right:50%;transform:translateX(50%)}
+}
+</style></head>
+<body><div id="app"></div>
+<div id="download-scene"><section><h1>长沙麻将</h1>
+<label for="web-progress"><span>正在加载游戏资源</span><output>0%</output></label>
+<progress id="web-progress" value="0" max="100"></progress>
+<button hidden type="button">重新加载</button>
+<small>禁止赌博，仅供娱乐</small>
+</section></div>
+<a id="apk-download" href="__APK_PATH__" download aria-label="下载长沙麻将安卓版">
+ <svg class="phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3m-4 7h2"/></svg>
+ <span><span class="direct-label">下载安卓版</span><span class="scan-label">扫码下载</span><small>安卓 · v__APK_VERSION__</small></span>
+ <!-- APK_QR -->
+</a>
+<script>
+(async()=>{
+ const {version,packs}=__FILES__;
+ // 首次登录对话框会让页面其他元素失去交互，在登录期间把下载入口随标题一起展示。
+ const download=document.getElementById('apk-download');
+ new MutationObserver(()=>{
+   const header=document.querySelector('body>dialog.account-panel[open]>header:not(:has(button))');
+   const host=header||document.body;
+   if(download.parentElement!==host)host.append(download);
+ }).observe(document.body,{childList:true});
+ const panel=document.getElementById('download-scene'),bar=panel.querySelector('progress');
+ const label=panel.querySelector('span'),output=panel.querySelector('output');
+ const files=packs.flatMap(([,entries])=>entries);
+ const total=files.reduce((n,[,size])=>n+size,0);
+ const titles=['牌桌和大厅','三维场景','桌面和头像','麻将牌面','表情','报牌和音效','背景音乐'];
+ const mime={js:'text/javascript',html:'text/html',css:'text/css',mp3:'audio/mpeg',wav:'audio/wav',webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',gif:'image/gif',json:'application/json'};
+ const boot=new Map(),index={};
+ let received=0;
+ function advance(n){
+   received+=n;
+   bar.value=Math.min(99,Math.floor(received*100/total));
+   output.textContent=bar.value+'%';
+ }
+ async function load(src,size,{pack=false,cache='default'}={}){
+   const ctrl=new AbortController();
+   let timer;
+   const restart=()=>{clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),45000)};
+   restart();
+   try{
+     const res=await fetch(src,{signal:ctrl.signal,redirect:'error',cache});
+     if(pack&&(res.status===404||res.status===410))return null;
+     if(!res.ok)throw Error('下载失败');
+     if(!res.body?.getReader){
+       const data=new Uint8Array(await res.arrayBuffer());
+       if(data.length!==size)throw Error('大小错误');
+       advance(size);return data;
+     }
+     const reader=res.body.getReader(),data=new Uint8Array(size);
+     let pos=0;
+     for(;;){
+       const {value,done}=await reader.read();if(done)break;
+       data.set(value,pos);pos+=value.byteLength;advance(value.byteLength);restart();
+     }
+     if(pos!==size)throw Error('大小错误');
+     return data;
+   }finally{clearTimeout(timer)}
+ }
+ function item(file,bytes){
+   const type=mime[file.split('.').pop()]||'application/octet-stream';
+   return new Response(bytes,{headers:{'Content-Type':type,'Content-Length':bytes.length}});
+ }
+ async function digest(data){
+   const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+   return Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+ }
+ async function preload(){
+   const reg=await navigator.serviceWorker.register('/play-cache.js?v='+version,{scope:'/'});
+   await navigator.serviceWorker.ready;
+   if(!navigator.serviceWorker.controller)await new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>reject(Error('离线缓存未启动')),8000);
+     navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve()},{once:true});
+     if(navigator.serviceWorker.controller){clearTimeout(timer);resolve();}
+   });
+   const active=new Set(),sources=new Map();
+   label.textContent='正在检查本地资源';
+   // 旧版已按文件拆包，换版和中断后都能找回已写入的部分。
+   for(const key of (await caches.keys()).reverse()){
+     if(!key.startsWith('mj-pack-'))continue;
+     const cache=await caches.open(key);
+     for(const req of await cache.keys()){
+       const path=new URL(req.url).pathname.slice(1);
+       if(!sources.has(path))sources.set(path,[]);
+       sources.get(path).push({key,cache});
+     }
+   }
+   for(const [i,[hash,entries]] of packs.entries()){
+     const key='mj-pack-'+hash;
+     active.add(key);
+     const cache=await caches.open(key);
+     for(const [name] of entries)index[name]=hash;
+     const missing=[],jobs=entries.map((_,i)=>i);
+     label.textContent='正在检查本地资源';
+     await Promise.all(Array.from({length:8},async()=>{
+       while(jobs.length){
+         const n=jobs.shift(),[file,len,expected]=entries[n];
+         let found=false;
+         const candidates=sources.get(file)||[];
+         candidates.sort((a,b)=>Number(b.key===key)-Number(a.key===key));
+         for(const source of candidates){
+           const saved=await source.cache.match('/'+file);
+           if(!saved||Number(saved.headers.get('Content-Length'))!==len)continue;
+           const bytes=new Uint8Array(await saved.arrayBuffer());
+           if(bytes.length!==len||await digest(bytes)!==expected)continue;
+           if(source.key!==key)await cache.put('/'+file,item(file,bytes));
+           advance(len);found=true;break;
+         }
+         if(!found)missing.push(n);
+       }
+     }));
+     if(missing.length){
+       missing.sort((a,b)=>a-b);
+       const whole=missing.length===entries.length;
+       label.textContent=(whole?'正在加载':'正在更新')+titles[i];
+       const size=missing.reduce((sum,n)=>sum+entries[n][1],0);
+       let bytes=await load('/resources/'+hash+(whole?'':'/'+missing.join(',')),size,{pack:true});
+       // 切换构建时，入口有时先于整包就绪。只补本地缺少的文件，仍按清单逐项校验。
+       if(bytes===null){
+         bytes=new Uint8Array(size);
+         let offset=0;
+         for(const n of missing){
+           const [file,len,expected]=entries[n];
+           const path=file==='bundle.js'?'/'+file:'/table-v'+version+'/'+file;
+           // 校验通过之前不让浏览器把损坏的响应按静态文件长期缓存。
+           const part=await load(path+'?mj-repair='+expected,len,{cache:'no-store'});
+           bytes.set(part,offset);offset+=len;
+         }
+       }
+       if(whole&&await digest(bytes)!==hash)throw Error('校验失败');
+       await cache.delete('/_complete');
+       let pos=0;
+       for(const n of missing){
+         const [file,len,expected]=entries[n],chunk=bytes.subarray(pos,pos+len);
+         if(await digest(chunk)!==expected)throw Error('校验失败');
+         await cache.put('/'+file,item(file,chunk));pos+=len;
+       }
+       await cache.put('/_complete',new Response('ok'));
+     }
+   }
+   const ready=await caches.open('mj-ready');
+   await ready.put('/ready-v'+version,new Response(JSON.stringify(index)));
+   navigator.serviceWorker.controller?.postMessage({type:'mj-ready',version});
+   for(const f of ['bundle.js','css/home.css','assets/table/scene-122.webp','assets/table/friends-122.webp'])
+     boot.set(f,await caches.match('/'+f,{cacheName:'mj-pack-'+index[f]}));
+   // 上一版仍打开的牌桌也保留缓存，其他版本可按需重新获取。
+   const previous=await ready.match('/ready-v'+(version-1));
+   if(previous)for(const h of Object.values(await previous.json()))active.add('mj-pack-'+h);
+   for(const name of await caches.keys())if(name.startsWith('mj-pack-')&&!active.has(name))await caches.delete(name);
+ }
+ async function plain(){
+   received=0;advance(0);label.textContent='正在加载游戏资源';
+   const jobs=files.slice();
+   await Promise.all(Array.from({length:5},async()=>{
+     while(jobs.length){
+       const [file,size]=jobs.shift();
+       const src=file==='bundle.js'||file==='css/home.css'?'/'+file+'?build='+version:'/table-v'+version+'/'+file;
+       const data=await load(src,size);
+       if(['bundle.js','css/home.css','assets/table/scene-122.webp','assets/table/friends-122.webp'].includes(file))boot.set(file,item(file,data));
+     }
+   }));
+ }
+ try{
+   if('serviceWorker' in navigator&&window.caches&&crypto.subtle){
+     try{
+       if(navigator.locks)await navigator.locks.request('mj-resource-load',preload);
+       else await preload();
+     }catch(e){
+       if(!['SecurityError','QuotaExceededError','InvalidStateError','NotAllowedError'].includes(e.name))throw e;
+       await plain();
+     }
+   }else await plain();
+   label.textContent='正在进入游戏';
+   for(const [prop,file] of [['--friend-art','friends'],['--river-art','scene']]){
+     const url=URL.createObjectURL(await boot.get('assets/table/'+file+'-122.webp').blob());
+     const image=new Image();image.src=url;await image.decode();
+     document.documentElement.style.setProperty(prop,'url("'+url+'")');
+   }
+   const style=document.createElement('style');style.textContent=await boot.get('css/home.css').text();document.head.append(style);
+   const script=document.createElement('script');script.src=URL.createObjectURL(await boot.get('bundle.js').blob());
+   bar.value=100;output.textContent='100%';
+   await new Promise((resolve,reject)=>{
+     script.onload=()=>window.app&&window.app!==document.getElementById('app')?resolve():reject(Error('启动失败'));script.onerror=reject;
+     document.body.append(script);
+   });
+   URL.revokeObjectURL(script.src);panel.remove();
+ }catch{
+   label.textContent='资源加载失败，请重试';
+   const retry=panel.querySelector('button');retry.hidden=false;retry.onclick=()=>location.reload();
+   panel.querySelector('small').hidden=true;
+ }
+})();
+</script></body></html>

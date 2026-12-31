@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d3b2e">
+<title>长沙麻将</title>
+<script>
+  // Start before account sync. Swap the whole scene in only once it is ready.
+  (() => {
+    const art = new Image();
+    art.onload = async () => {
+      try { await art.decode(); } catch {}
+      document.documentElement.style.setProperty('--river-art', 'url("' + art.src + '")');
+    };
+    art.src = 'assets/table/river-60ee358ebf91.jpg';
+  })();
+</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/profile.css">
+<link rel="stylesheet" href="css/club.css">
+<link rel="stylesheet" href="css/pavilion.css">
+<link rel="stylesheet" href="css/panels.css">
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+  import { Shell } from './js/shell.js';
+  window.app = new Shell(document.getElementById('app'));
+</script>
+</body>
+</html>

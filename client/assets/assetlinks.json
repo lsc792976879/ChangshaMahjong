@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.lixian.mahjong",
+      "sha256_cert_fingerprints": [
+        "46:76:D6:EA:B1:3F:05:F5:EF:41:F5:93:B4:20:1A:5E:36:7C:6A:C8:51:CA:E3:F7:E3:40:F8:FD:06:40:12:D8"
+      ]
+    }
+  }
+]

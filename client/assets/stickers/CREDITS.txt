@@ -1,0 +1,5 @@
+Blobfox and BunHD by Volpeon. Original PNG/APNG artwork, distributed unchanged.
+https://volpeon.ink/emojis/blobfox/
+https://volpeon.ink/emojis/bunhd/
+Licensed under Apache License 2.0 (see LICENSE.txt).
+Chinese captions are part of the game interface.

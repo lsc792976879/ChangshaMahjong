@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>长沙麻将 · 牌局邀请</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(115deg,#1f0f0699,#43210939),url(/assets/table/scene-122.webp) 72% center/cover #372512;color:#693418;font:16px/1.45 system-ui;padding:16px}
+main{width:min(394px,100%);overflow:hidden;text-align:center;border-radius:24px;background:repeating-radial-gradient(circle at 50% 120%,transparent 0 10px,#bc84330b 11px 12px),#fff4dd;border:2px solid #ffd58b;box-shadow:0 14px 52px #190a0470}
+header{background:repeating-radial-gradient(circle at 95% 170%,transparent 0 9px,#fff4c41e 10px,transparent 11px 15px),linear-gradient(125deg,#95390e,#dc6d22);color:#fff4cb;font:800 31px/1.5 KaiTi,serif;letter-spacing:.14em;text-shadow:0 2px 3px #702109;padding:12px}
+section{display:grid;gap:15px;padding:24px 28px 20px}strong{display:block;letter-spacing:.12em;text-indent:.12em;font:800 54px/1.2 system-ui;color:#a63c0b}
+.action{display:block;text-decoration:none;color:#773808;padding:12px 8px;border-radius:15px;font-weight:700;font-size:17px;border:1px solid #e6a051;background:linear-gradient(#fffbe4,#ffd78c);box-shadow:0 3px #ae5119}
+.action:active{transform:translateY(2px);box-shadow:0 1px #9e4614}
+#web{color:white;text-shadow:0 1px 2px #9c3d1c;background:linear-gradient(155deg,#ff9b2b,#df4b09);font-size:20px}
+p{margin:2px 0 0;font-size:13px;color:#895737}
+aside{display:none}
+@media(min-width:900px) and (min-height:540px){
+ main:has(.apk-qr){width:min(610px,100%)}
+ section:has(.apk-qr){grid-template-columns:1fr 202px;column-gap:24px}
+ aside:has(.apk-qr){display:grid;grid-column:2;grid-row:1/4;align-content:center;justify-items:center;gap:9px;border-left:1px solid #deb77e;padding-left:22px;color:#88400c;font-weight:700}
+ .apk-qr{display:block;width:164px;border-radius:13px;box-shadow:0 0 0 1px #efd1a1,0 4px 12px #6d331013}
+ section:has(.apk-qr) p{grid-column:1/-1}
+}
+@media (orientation:landscape) and (max-height:480px){main{width:min(540px,100%)}section{grid-template-columns:1fr 1.1fr;align-items:center;gap:12px 14px;padding:16px 22px}section>div{grid-row:span 2}p{grid-column:span 2}header{font-size:24px;padding:5px}.action{padding:8px}}
+@media (min-width:1100px) and (min-height:640px) and (hover:hover){
+  main{zoom:1.2}
+  @supports (zoom:calc(100vw / 1px)){main{zoom:clamp(1,min(100vw / 1050px,100dvh / 580px),2.4)}}
+}
+.room-number{background:transparent;color:inherit;font:inherit;border:0;padding:0 16px;cursor:pointer;touch-action:manipulation}
+.room-number span{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:#944405}
+.room-number svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.room-number.ok span{color:#207046}
+.room-number:focus-visible,.action:focus-visible{outline:3px solid #654413;outline-offset:3px}
+.room-number strong{user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:no-preference){
+ main{animation:arrive .18s ease-out}
+ @keyframes arrive{from{opacity:0;transform:translateY(7px)}}
+ .room-number,.action{transition:transform .14s}
+ .room-number:active{transform:scale(.965)}
+}
+@media (orientation:landscape) and (max-height:330px){section{padding-block:8px;gap:9px}header{padding-block:4px}strong{font-size:45px}}
+</style></head>
+<body><main><header>长沙麻将</header><section>
+<div>邀请你加入房间<br><button class="room-number" type="button" id="copy">
+<strong id="code"></strong>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5Q15 3 12 3H6Q3 3 3 6V13Q3 16 5 16"/></svg><span id="tip" aria-live="polite">复制房号</span></span></button></div>
+<a id="web" class="action">网页直接进入房间</a>
+<a id="download" class="action" href="/changsha-155.apk">下载安卓版</a>
+<aside><!-- APK_QR -->扫码下载安卓版</aside>
+<p>禁止赌博，仅供娱乐</p>
+</section></main>
+<script>
+const m=location.pathname.match(/^\/(?:join|invite)\/(\d{4})\/(\d{13})$/);
+if(!m){document.querySelector('section').textContent='邀请链接无效，请联系房主重新分享。';}
+else{
+  const code=document.querySelector('#code'),copy=document.querySelector('#copy'),tip=document.querySelector('#tip');
+  code.textContent=m[1];
+  let reset;
+  if(copy)copy.onclick=async()=>{
+    clearTimeout(reset);
+    try{
+      await navigator.clipboard.writeText(m[1]);
+      copy.classList.add('ok');tip.textContent='已复制房号';
+    }catch{
+      copy.classList.remove('ok');tip.textContent='长按房号复制';
+      const sel=window.getSelection?.();
+      if(sel){const range=document.createRange();range.selectNodeContents(code);sel.removeAllRanges();sel.addRange(range);}
+    }
+    reset=setTimeout(()=>{copy.classList.remove('ok');tip.textContent='复制房号';},2600);
+  };
+  document.querySelector('#web').href='/index.html?room='+m[1]+'&invitedAt='+m[2]+'#net';
+}
+</script></body></html>

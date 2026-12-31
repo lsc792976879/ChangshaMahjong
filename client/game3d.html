@@ -1,0 +1,135 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>长沙麻将 · 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #08251d;
+    font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif; -webkit-tap-highlight-color: transparent; }
+  #c { width: 100vw; height: 100vh; display: block; touch-action:none; }
+  #hud { position: fixed; left: 12px; top: 10px; color: #d8f3e5; font-size: 13px;
+    text-shadow: 0 1px 3px #000; opacity: .92; white-space: pre-wrap; max-width: 78vw; }
+  .btns { position: fixed; right: 10px; top: 8px; display: flex; gap: 6px; }
+  .btn { padding: 7px 12px; border-radius: 9px; cursor: pointer; font-size: 13px;
+    border: 1px solid #d9c07a; background: rgba(12, 52, 40, .86); color: #ffe9a8; }
+  .btn.alt { border-color: #9fd3bd; color: #cfeadd; background: rgba(10, 42, 34, .78); }
+  .btn:active { transform: translateY(1px); }
+  #tip { position: fixed; right: 12px; bottom: 8px; color: #9fd3bd; font-size: 11px; opacity: .65; }
+  #hands { position: fixed; left: 50%; top: 46px; transform: translateX(-50%); display: none;
+    max-width: 92vw; padding: 10px 12px; border-radius: 12px; color: #eaf7ef; font-size: 13px;
+    line-height: 1.7; white-space: pre-wrap; background: rgba(6, 28, 22, .92);
+    border: 1px solid rgba(217, 192, 122, .55); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); }
+  #hands.show { display: block; }
+
+  /* ============ 玩家头像 / 快捷语音表情 ============ */
+  .pseat { position: fixed; z-index: 20; display: flex; align-items: center; gap: 6px; }
+  .pseat .pava { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 18px; font-weight: 800; color: #fff;
+    border: 2px solid rgba(255, 255, 255, .6); box-shadow: 0 3px 10px rgba(0, 0, 0, .5); cursor: pointer; }
+  .pseat .ptxt { color: #eaf7ef; text-shadow: 0 1px 3px #000; line-height: 1.25; }
+  .pseat .pname { font-size: 13px; font-weight: 700; }
+  .pseat .pscore { font-size: 11px; opacity: .8; }
+  .pseat.my .pava { border-color: #ffd54a; }
+  #seat0 { left: 10px; bottom: 10px; }
+  #seat1 { right: 10px; top: 50%; transform: translateY(-50%); }
+  #seat2 { left: 50%; top: 8px; transform: translateX(-50%); }
+  #seat3 { left: 10px; top: 50%; transform: translateY(-50%); }
+  .qbar { position: fixed; left: 10px; bottom: 62px; z-index: 20; display: flex; gap: 6px; }
+  .qbar .btn { width: 34px; height: 34px; padding: 0; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 16px; }
+  .qpop { position: fixed; z-index: 40; display: none; gap: 4px; padding: 8px; border-radius: 12px;
+    background: rgba(6, 28, 22, .95); border: 1px solid rgba(217, 192, 122, .55); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); }
+  .qpop.show { display: grid; }
+  .qpop .qi { font-size: 20px; padding: 6px 9px; border-radius: 8px; cursor: pointer; text-align: center; white-space: nowrap; }
+  .qpop .qi:active { background: rgba(255, 212, 121, .2); }
+  .bubble { position: fixed; z-index: 50; font-size: 30px; pointer-events: none; animation: floatUp 1.6s ease-out forwards; }
+  @keyframes floatUp { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-70px); } }
+  .btns { z-index:25; }
+  body:has(#settle.show) .btns { visibility:hidden; }
+  .pseat.turn .pava { box-shadow:0 0 0 3px #ffda82; }
+  .peeking #seat1, .peeking #seat3 { top:18%; }
+  @media (max-width:1050px) {
+    .btns {gap:4px}
+    .btns .btn {padding:6px 8px;font-size:12px}
+    #seat2 {top:4px;left:50%}
+    #hud {max-width:calc(100vw - 310px);font-size:11px}
+    #tip {display:none}
+    .pseat .pava {width:28px;height:28px;font-size:14px}
+    .pseat .pname {font-size:11px}
+    .pseat {gap:4px}
+  }
+  @media (max-aspect-ratio: 5/3) {
+    #seat1,#seat3 {top:20%}
+    #hud {pointer-events:none}
+  }
+  @media (max-width:560px) {
+    #hud {top:46px;left:8px;max-width:calc(100vw - 55px)}
+    #seat0 {bottom:9%}
+    .qbar {bottom:16%}
+    #dealbanner {top:80px!important;max-width:80vw!important}
+  }
+  .btns .btn, .qbar .btn, #hud, .pseat {
+    color:#fff0c6;background:linear-gradient(#124247ed,#042129ed);
+    border:1px solid #d5b47388;box-shadow:0 3px 10px #00151e66,inset 0 1px #ffffff17;
+    border-radius:22px;
+  }
+  .btns[hidden]{display:none}
+  .btns .btn:hover {filter:brightness(1.22)}
+  #hud {padding:7px 11px;box-sizing:border-box;pointer-events:none}
+  .pseat {padding:3px 10px 3px 3px}
+  .pseat .pava {font-family:KaiTi,serif;border-color:#eac886;box-shadow:inset 0 0 9px #0005}
+  .pseat .pscore {color:#ffe5a0;opacity:1}
+  .pseat.turn {border-color:#ffdb84;box-shadow:0 0 15px #ffcc6066}
+  #tip {display:none}
+  @media(max-width:700px){#hud{top:46px;max-width:90vw;padding:4px 7px}.btns{max-width:98vw;flex-wrap:wrap;right:1vw;justify-content:flex-end}}
+  @media(max-width:940px), (max-height:580px){
+    #seat2 {top:8px;left:25%}
+    #hud {top:52px;left:6px;max-width:27vw;padding:4px 6px}
+  }
+  @media(max-width:700px){
+    #seat2 {top:78px;left:50%}
+    #hud {max-width:94vw;top:42px}
+  }
+  @media(max-width:700px) and (orientation:landscape){
+    #seat2 {top:40px;left:19%}
+    #hud {top:84px;max-width:19vw}
+    #seat1,#seat3,.peeking #seat1,.peeking #seat3 {top:40%}
+  }
+</style>
+<link rel="modulepreload" href="js/vendor/three.module.js">
+<link rel="modulepreload" href="js/vendor/cannon-es.js">
+<link rel="stylesheet" href="css/profile.css">
+<link rel="stylesheet" href="css/table-round.css">
+<link rel="stylesheet" href="css/results.css">
+<link rel="stylesheet" href="css/audio.css">
+<link rel="stylesheet" href="css/pavilion.css">
+<link rel="stylesheet" href="css/panels.css">
+<canvas id="c"></canvas>
+<div id="hud">载入中…</div>
+<div id="tip">点击你的牌即可打出</div>
+
+<div id="settle"></div>
+<script>
+  // 旧书签也走服务端。只有回放和专用调试场景留在独立牌桌。
+  const route=new URLSearchParams(location.search);
+  if(route.has('waiting'))document.getElementById('hud').textContent='';
+  if(/^https?:$/.test(location.protocol)&&location.hostname!=="appassets.androidplatform.net"&&window===window.top&&
+    [...route.keys()].every(k=>['tenpai','peek'].includes(k))){
+    const practice=route.get('tenpai')||'off';
+    location.replace('index.html#solo='+encodeURIComponent(practice));
+  }
+  window.addEventListener('error', (e) => {
+    const msg = 'ERR ' + (e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '') + ':' + (e.colno || '');
+    window.__err = msg; document.title = msg;
+    const h = document.getElementById('hud'); if (h) h.textContent = msg;
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    const msg = 'REJ ' + (e.reason && (e.reason.stack || e.reason.message || e.reason));
+    window.__err = msg; document.title = msg.slice(0, 300);
+    const h = document.getElementById('hud'); if (h) h.textContent = msg.slice(0, 300);
+  });
+
+</script>
+<!-- 让页面加载等待模块依赖，避免离线环境下动态导入晚于页面完成事件。 -->
+<script type="module" src="./js/render3d.js?v=jade1"
+  onload="if (!window.__err) document.title = '长沙麻将 · 牌桌'"
+  onerror="document.getElementById('hud').textContent = '3D 组件加载失败，请检查游戏资源'"></script>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <radialGradient id="sky" cx=".35" cy=".2" r=".83"><stop stop-color="#3268ba"/><stop offset=".68" stop-color="#132a67"/><stop offset="1" stop-color="#091536"/></radialGradient>
+ <linearGradient id="gem" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#7dfaff"/><stop offset="1" stop-color="#208cf1"/></linearGradient>
+ <linearGradient id="rim" x2=".7" y2="1"><stop stop-color="#fff9c7"/><stop offset=".55" stop-color="#dea045"/><stop offset="1" stop-color="#fff09c"/></linearGradient>
+</defs>
+<circle cx="32" cy="32" r="30" fill="url(#sky)" stroke="#733610" stroke-width="2"/>
+<circle cx="32" cy="32" r="28.8" fill="none" stroke="url(#rim)" stroke-width="2.6"/>
+<g transform="rotate(-19 32 32)">
+ <g fill="none" stroke-linecap="round">
+ <path d="M17 16Q-1 32 17 48M47 16Q65 32 47 48" stroke="#4cacff" stroke-width="3.6"/>
+ <path d="M21 21Q9 32 21 43M43 21Q55 32 43 43" stroke="#9efaff" stroke-width="4.2"/>
+ </g>
+ <path d="M32 10 41 32 32 54 23 32Z" fill="url(#gem)" stroke="#caffff" stroke-width="1.6"/>
+ <path d="m32 13 0 19-8 0zm0 19 8 0-8 19z" fill="#26abff"/>
+ <path d="m32 22 5 10-5 10-5-10z" fill="#fff"/>
+</g></svg>

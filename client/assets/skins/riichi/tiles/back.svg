@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d6b4c"/>
+      <stop offset="0.55" stop-color="#0f4d33"/>
+      <stop offset="1" stop-color="#072b1d"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7e6ae"/>
+      <stop offset="0.5" stop-color="#d9c07a"/>
+      <stop offset="1" stop-color="#a8873c"/>
+    </linearGradient>
+    <linearGradient id="goldv" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7e6ae"/>
+      <stop offset="0.5" stop-color="#d9c07a"/>
+      <stop offset="1" stop-color="#a8873c"/>
+    </linearGradient>
+    <radialGradient id="medal" cx="0.5" cy="0.42" r="0.75">
+      <stop offset="0" stop-color="#3f9a6e"/>
+      <stop offset="1" stop-color="#0c3a27"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="292" height="392" rx="18" fill="url(#bg)"/>
+  <rect x="4" y="4" width="292" height="392" rx="18" fill="none" stroke="#04170f" stroke-width="2" opacity="0.6"/>
+  <rect x="18" y="18" width="264" height="364" rx="12" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  <rect x="29" y="29" width="242" height="342" rx="8" fill="none" stroke="url(#goldv)" stroke-width="1.6" opacity="0.75"/>
+  <!-- 四角金饰 -->
+  <g fill="url(#gold)">
+    <path d="M38 50 l6 10 h-12 Z"/><path d="M262 50 l6 10 h-12 Z"/>
+    <path d="M38 350 l6 -10 h-12 Z"/><path d="M262 350 l6 -10 h-12 Z"/>
+  </g>
+  <g fill="none" stroke="url(#gold)" stroke-width="1.5" opacity="0.7">
+    <circle cx="52" cy="60" r="6"/><circle cx="248" cy="60" r="6"/>
+    <circle cx="52" cy="340" r="6"/><circle cx="248" cy="340" r="6"/>
+  </g>
+  <!-- 中心徽记 -->
+  <g transform="translate(150,200)">
+    <circle r="74" fill="url(#medal)" stroke="url(#gold)" stroke-width="4"/>
+    <circle r="60" fill="none" stroke="url(#gold)" stroke-width="2" opacity="0.85"/>
+    <path d="M0,-40 L26,0 L0,40 L-26,0 Z" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <path d="M0,-30 L19,0 L0,30 L-19,0 Z" fill="none" stroke="url(#gold)" stroke-width="1.5" opacity="0.8"/>
+    <text x="0" y="13" text-anchor="middle" font-family="serif" font-size="44" font-weight="bold" fill="url(#gold)">中</text>
+  </g>
+</svg>

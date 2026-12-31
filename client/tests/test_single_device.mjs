@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {communityService} from '../../server/community.mjs';
+
+test('换机码限四位数字，重新生成、连续输错、到期和兑换都会使旧码失效',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'mj-transfer-'));
+  const account=communityService(dir,new Map(),new Map()).account;
+  const name='测试用户';
+  const {key,id}=await account({op:'signup',name});
+  const issue=async()=>(await account({op:'code',key})).code;
+  const redeem=code=>account({op:'redeem',name,code});
+  const first=await issue(),second=await issue();
+  assert.match(second,/^\d{4}$/);
+  assert.notEqual(first,second);
+  await assert.rejects(redeem(first));
+  await assert.rejects(redeem('no'));
+  await assert.rejects(redeem(''));
+  await assert.rejects(redeem(second));
+  const stale=await issue();
+  const now=Date.now();
+  t.mock.method(Date,'now',()=>now+300001);
+  await assert.rejects(redeem(stale));
+  assert.equal((await account({op:'status',key})).id,id);
+  const current=await issue();
+  const result=await Promise.allSettled([redeem(current),redeem(current)]);
+  assert.equal(result.filter(r=>r.status==='fulfilled').length,1);
+  await assert.rejects(account({op:'status',key}));
+});

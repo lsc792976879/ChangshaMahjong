@@ -1,0 +1,5 @@
+Kenney Interface Sounds · CC0 1.0
+https://kenney.nl/assets/interface-sounds
+https://github.com/ricardo/overlay-motion/blob/main/docs/sfx-library.md
+click_001, tick_001, pluck_001. Converted to mono PCM WAV, peak normalized.
+drop_002 (B4) converted to mono PCM WAV for popup buttons.

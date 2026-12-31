@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>dbg</title>
+<style>html,body{margin:0;height:100%;background:#0b2b22}#c{width:100vw;height:100vh;display:block}</style>
+<canvas id="c"></canvas>
+<script>
+  window.__err = '';
+  window.onerror = (m, s, l, c, e) => { window.__err = 'ERR ' + m + ' @' + (s || '') + ':' + l + ':' + c + ' | ' + (e && e.stack ? e.stack.slice(0, 400) : ''); document.title = window.__err; };
+  window.addEventListener('unhandledrejection', (ev) => { window.__err = 'REJ ' + ev.reason; document.title = window.__err; });
+  import('./js/table3d.js').then(() => { if (!window.__err) document.title = 'IMPORT_OK'; })
+    .catch((e) => { document.title = 'IMPORT_FAIL ' + (e && e.stack ? e.stack.slice(0, 400) : e); });
+</script>
