@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {statSync} from 'node:fs';
+import {statSync,readdirSync} from 'node:fs';
 import {TILE_NAMES,callSource,callAction,saveLevel} from '../js/sound.js';
-test('四种语音包均有34段独立音频，保留牌序与动作',()=>{
+test('旧语言偏好一律使用长沙话，完整保留牌序与动作',()=>{
+  assert.deepEqual(readdirSync(new URL('../assets/audio/calls/',import.meta.url)),['cs']);
   const values=new Map();
   globalThis.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
-  for(const [i,pack] of ['cs','cnf','cnm','bj'].entries()){
+  const pack='cs';
+  for(const i of [0,1,2,3,99]){
     saveLevel('callPack',i/100);
     const line=callAction({ev:'win',from:1,seat:0});
     assert.equal(line,'胡哒');

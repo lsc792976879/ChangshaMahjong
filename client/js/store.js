@@ -127,12 +127,37 @@ export function portraitPage(buttons,more){
 export function localPhoto(data){
   return typeof data==='string'&&data.length<=60000&&/^data:image\/(?:png|webp);base64,[a-zA-Z0-9+/]+=*$/.test(data);
 }
+// 同一房间的头像在座位、语音和结算反复出现。复用请求，迟到的图片不能覆盖新座位。
+const portraitLoads=new Map(),portraitTargets=new WeakMap();
+function remotePortrait(el,url){
+  let item=portraitLoads.get(url);
+  if(!item||item.retryAt<=Date.now()){
+    const img=new Image();
+    img.decoding='async';
+    item={img,targets:new Set(),ready:false,retryAt:Infinity};
+    portraitLoads.set(url,item);
+    if(portraitLoads.size>64)portraitLoads.delete(portraitLoads.keys().next().value);
+    img.onload=()=>{
+      item.ready=true;
+      for(const target of item.targets)if(portraitTargets.get(target)===item)
+        target.style.background='#f6ebd6 url("'+url+'") center / cover no-repeat';
+      item.targets.clear();
+    };
+    img.onerror=()=>{item.targets.clear();item.retryAt=Date.now()+15000;};
+    img.src=url;
+  }
+  portraitTargets.set(el,item);
+  if(!item.ready&&item.retryAt===Infinity)item.targets.add(el);
+  el.style.background='#f6ebd6 url("'+(item.ready?url:'assets/table/bear-122.webp')+'") center / cover no-repeat';
+}
 export function setPortrait(el,index) {
+  portraitTargets.get(el)?.targets.delete(el);
+  portraitTargets.delete(el);
   if(localPhoto(index)){
     el.style.background='#f6ebd6 url("'+index+'") center / cover no-repeat';return;
   }
   if(typeof index==='string'&&/^\/media\/[a-f0-9]{32}$/.test(index)){
-    el.style.background='#f6ebd6 url("'+index+'") center / cover no-repeat';return;
+    return remotePortrait(el,index);
   }
   index=cartoonPortrait(index);
   if (index >= 13 && index <= 15) {

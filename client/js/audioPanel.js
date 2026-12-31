@@ -1,4 +1,4 @@
-import {displayKey,displayOption,largeTextButton,audioLevel,saveLevel,setBGM,duckMusic,volumeControls,volumeSlider} from './sound.js';
+import {displayKey,displayOption,settingsPages,audioLevel,saveLevel,setBGM,duckMusic,volumeControls,volumeSlider} from './sound.js';
 import {feedbackButton} from './feedback.js';
 import {updateButton} from './updates.js';
 import {accountKey} from './store.js';
@@ -25,22 +25,28 @@ export function audioPanel({onExit,exitText,feedbackContext,onDissolve,waiting=f
   const panel=add(document.body,'dialog',null,'mix-panel');
   panel.setAttribute('aria-label','对局设置');
   const top=add(panel,'header');
-  add(top,'strong','对局设置');
+  add(top,'strong','设置');
   const feedback=feedbackButton(feedbackContext),update=updateButton(panel,true);
   let settingsGeneration=0;
-  top.append(largeTextButton(()=>{
-    toggle.checked=displayOption('showWall');
-    tidy=displayOption('tidyRiver');
-    updateMode();obstruction(false);paintGentle();
-    window.dispatchEvent(new Event('mj-wall-change'));
-  }),update,feedback);
+  top.append(update,feedback);
   const close=add(top,'button','×');close.setAttribute('aria-label','关闭设置');
   close.onclick=()=>panel.close();
   const settling=()=>document.body.classList.contains('finishing')||document.querySelector('#settle.show');
-  gear.onclick=()=>{if(!settling())panel.showModal();};
-  const body=add(panel,'div',null,'mix-body');
+  const match=document.createElement('div');match.className='match-options';
+  const controls=add(match,'div',null,'display-options');
+  const wallChoice=add(controls,'button'),riverChoice=add(controls,'button');
+  const recap=add(match,'details',null,'settings-recap');recap.hidden=true;
+  const body=document.createElement('div');body.className='mix-body';
+  const pages=settingsPages(body,{game:match,onDisplay:()=>{
+    toggle.checked=displayOption('showWall');
+    tidy=displayOption('tidyRiver');
+    updateMode();obstruction(false);
+    window.dispatchEvent(new Event('mj-wall-change'));
+  }});
+  panel.append(pages);
+  gear.onclick=()=>{if(!settling()){pages.select();panel.showModal();}};
   if(onExit||onDissolve){
-    const footer=add(panel,'footer');
+    const footer=add(match,'footer');
     if(onDissolve){
       const dissolve=footerAction=add(footer,'button','申请解散房间');
       dissolve.onclick=()=>{panel.close();onDissolve();};
@@ -50,7 +56,6 @@ export function audioPanel({onExit,exitText,feedbackContext,onDissolve,waiting=f
     }
   }
   const game=add(body,'section');
-  const recap=add(game,'details');recap.hidden=true;
   const chat=add(body,'section'),head=add(chat,'div',null,'mix-head');
   add(head,'h3','房间语音');
   const state=add(head,'small','仅联机对局可用');
@@ -72,11 +77,16 @@ export function audioPanel({onExit,exitText,feedbackContext,onDissolve,waiting=f
   toggle.checked=displayOption('showWall');
   const caption=add(warning,'span','显示牌墙');
   function obstruction(blocked){
+    wallChoice.textContent='显示牌墙 · '+(toggle.checked?'开':'关');
+    wallChoice.setAttribute('aria-pressed',String(toggle.checked));
     const pulse=blocked&&toggle.checked;
     caption.textContent=pulse?'遮挡 · 点此隐藏':'显示牌墙';
     toggle.setAttribute('aria-label',caption.textContent);
     warning.className=pulse?'wall-warning wall-pulse':'wall-warning';
   }
+  wallChoice.onclick=()=>{toggle.checked=!toggle.checked;toggle.onchange();};
+  riverChoice.onclick=()=>mode.onclick();
+  obstruction(false);
   toggle.onchange=()=>{
     obstruction(false);
     saveLevel(displayKey('showWall'),Number(toggle.checked));
@@ -89,6 +99,7 @@ export function audioPanel({onExit,exitText,feedbackContext,onDissolve,waiting=f
   let tidy=displayOption('tidyRiver');
   function updateMode(){
     modeLabel.textContent=tidy?'整齐':'散落';
+    riverChoice.textContent='牌河 · '+modeLabel.textContent;
     mode.setAttribute('aria-label','牌河 · '+modeLabel.textContent);
     mode.setAttribute('aria-pressed',String(tidy));
   }
@@ -98,13 +109,6 @@ export function audioPanel({onExit,exitText,feedbackContext,onDissolve,waiting=f
     saveLevel(displayKey('tidyRiver'),Number(tidy));
     window.dispatchEvent(new Event('mj-wall-change'));
   };
-  const gentle=add(game,'button');
-  const paintGentle=()=>{
-    const reduced=displayOption('gentle');
-    document.documentElement?.classList.toggle('gentle-motion',reduced);
-    gentle.textContent='弱化互动动画 · '+(reduced?'开':'关');
-  };
-  gentle.onclick=()=>{saveLevel(displayKey('gentle'),displayOption('gentle')?0:1);paintGentle();};paintGentle();
   function updateGains(){
     for(const t of tracks.values())if(t.gain)t.gain.gain.value=listening?+master.field.value/100*(+t.field.value/100):0;
   }
@@ -185,7 +189,7 @@ export function audioPanel({onExit,exitText,feedbackContext,onDissolve,waiting=f
   function voiceError(reason){
     stopMic();status.textContent=reason;
     if(waiting)return waitingSeat?.notify(reason);
-    if(!settling()&&!document.hidden&&!panel.open&&!document.querySelector('dialog[open]'))panel.showModal();
+    if(!settling()&&!document.hidden&&!panel.open&&!document.querySelector('dialog[open]')){pages.select(body);panel.showModal();}
   }
   function nativeMessage(e){
     if(!nativeId||typeof e.data!=='string'||e.source!=null)return;
@@ -253,7 +257,7 @@ export function audioPanel({onExit,exitText,feedbackContext,onDissolve,waiting=f
     if(generation!==settingsGeneration||settling())return;
     if(ready&&!isLive()&&!pending&&status.textContent&&!panel.open){
       if(waiting)waitingSeat?.notify(status.textContent);
-      else panel.showModal();
+      else {pages.select(body);panel.showModal();}
     }
   };
   noise.onclick=()=>{

@@ -32,12 +32,14 @@ def snapshot(apk):
 
 
 # 原包中的旧头像图集无法由热更物理删除。新版不再引用它们，旧设备可保留
-# 只读原件。仅允许这两项退出打包，其他资源缺失仍要阻止发布。
+# 只读原件。退役报牌也只放行原有的 3 × 35 个文件，其他缺失仍阻止发布。
 RETIRED_PORTRAITS = {'assets/table/portraits.png', 'assets/table/heroes-122.webp'}
+RETIRED_CALLS = {f'assets/audio/calls/{pack}/{clip}.mp3'
+                 for pack in ('cnf', 'cnm', 'bj') for clip in (*range(34), 'hu-da')}
 
 
 def manifest(old, new, base, target, directory):
-    if old.keys()-new.keys()-RETIRED_PORTRAITS:
+    if old.keys()-new.keys()-RETIRED_PORTRAITS-RETIRED_CALLS:
         raise ValueError('删除游戏文件需升级基础包，或保留兼容文件')
     directory.mkdir(parents=True, exist_ok=True)
     rows = [f'MJH1 {base} {target}']

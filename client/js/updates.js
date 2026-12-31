@@ -1,4 +1,4 @@
-const appCloud='https://47.116.162.71';
+export const appCloud='https://47.116.162.71';
 export function installedBuild(){
   if(typeof window==='undefined'||!window.MJPlayer)return undefined;
   const code=Number(window.MJPlayer.buildCode?.());

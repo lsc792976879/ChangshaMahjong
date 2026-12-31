@@ -58,9 +58,14 @@ test('每人音量与主音量相乘，静音单人不影响其他人，切后�
     const panel=audioPanel();
     const gear=all.find(e=>e.className==='settings-gear'),settings=all.find(e=>e.className==='mix-panel');
     gear.onclick();assert.equal(settings.open,true);
+    const sidebar=all.find(e=>e.className==='settings-menu');
+    assert.deepEqual(sidebar.children.map(b=>b.textContent),['对局设置','画面设置','音频设置','下载中心']);
+    assert.equal(sidebar.children[0]['aria-pressed'],'true');
+    sidebar.children[2].onclick();assert.equal(sidebar.children[2]['aria-pressed'],'true');
     panel.closeForSettlement();panel.closeForSettlement();
     assert.equal(settings.open,false);
     gear.onclick();assert.equal(settings.open,true);
+    assert.equal(sidebar.children[0]['aria-pressed'],'true');
     settings.close();
     const [label,mode]=document.body.children.find(n=>n.className==='table-layout').children;
     const wall=label.children[0];

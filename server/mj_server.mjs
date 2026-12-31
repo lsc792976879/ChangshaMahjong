@@ -84,7 +84,8 @@ function makeRoom(cfg) {
 
 const isAutoSeat = (room, seat) => {
   const s = room.seats[seat];
-  return !s || !!s.bot || s.auto === true;
+  // 单机真人始终自己决策，即使恢复时座位上还带着旧的托管标记。
+  return !s || !!s.bot || (!room.solo && s.auto === true);
 };
 
 function seatView(room) {
@@ -532,6 +533,7 @@ function armTimer(room) {
 }
 
 function timeoutTurn(room) {
+  if (room.solo) return;
   const g = room.game;
   if (!g || room.phase !== 'playing' || g.phase !== 'TURN') return;
   const seat = g.current;
@@ -541,6 +543,7 @@ function timeoutTurn(room) {
 }
 
 function timeoutPending(room) {
+  if (room.solo) return;
   const p = room.pending;
   const g = room.game;
   if (!p || !g) { drive(room); return; }
@@ -987,13 +990,18 @@ function api(body,local=false,autoStart=false) {
       return {ok:true};
     }
     if(kind==='sticker'){
-      if(typeof body.image!=='string'||body.image.length>60000||
-        !/^data:image\/(webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(body.image))return {ok:false,msg:'无效图片'};
-      const b=Buffer.from(body.image.split(',')[1],'base64');
-      if(b.length<12||!(body.image.startsWith('data:image/webp')?b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP':b.readUInt32BE(0)===0x89504e47))return {ok:false,msg:'图片格式不符'};
+      if(!records.media.isSticker(body.image)){
+        if(typeof body.image!=='string'||body.image.length>60000||
+          !/^data:image\/(webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(body.image))return {ok:false,msg:'无效图片'};
+        const b=Buffer.from(body.image.split(',')[1],'base64');
+        if(b.length<12||!(body.image.startsWith('data:image/webp')?b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP':b.readUInt32BE(0)===0x89504e47))return {ok:false,msg:'图片格式不符'};
+      }
     }else if(!['voice','emoji'].includes(kind)||!Number.isInteger(index)||index<0||index>=(kind==='voice'?8:24))return {ok:false,msg:'无效消息'};
     s.lastChat=Date.now();
-    broadcast(room,'social',kind==='sticker'?{seat,kind,image:body.image}:{seat,kind,index});
+    // 仅转发资源标识，不接受客户端的地址、播放时长或结束事件来推进牌局。
+    const event=kind==='sticker'?{seat,kind,image:body.image}:{seat,kind,index};
+    if(kind==='emoji'&&index>=16&&body.pack==='mood')event.pack='mood';
+    broadcast(room,'social',event);
     return {ok:true};
   }
   if (t === 'sync') {
@@ -1248,7 +1256,13 @@ function serve(req,res){
     res.setHeader('Vary','Origin');
     return send(res,200,releaseFor(req.headers['user-agent']));
   }
-  if(protectedMode&&req.headers.origin&&req.headers.origin!==(external?'https://':'http://')+req.headers.host)return deny();
+  // 安卓本地首页与云端不同源，只允许读取下载中心公开的静态资源。
+  const packRead=req.method==='GET'&&req.headers.origin==='https://appassets.androidplatform.net'&&
+    /^\/assets\/optional\/[a-z0-9-]+\.(?:webp|json)$/.test(req.url);
+  if(packRead){
+    res.setHeader('Access-Control-Allow-Origin',req.headers.origin);
+    res.setHeader('Vary','Origin');
+  }else if(protectedMode&&req.headers.origin&&req.headers.origin!==(external?'https://':'http://')+req.headers.host)return deny();
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"frame-ancestors 'self'; base-uri 'none'; object-src 'none'");

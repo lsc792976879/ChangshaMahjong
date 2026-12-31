@@ -10,7 +10,6 @@ class Element {
   replaceChildren(...nodes){for(const n of this.all().slice(1))n.isConnected=false;this.children=[];this.append(...nodes)}
   set innerHTML(v){
     this.replaceChildren();
-    if(v.includes('home-volumes'))this.append(new Element('button'),new Element('section'));
     if(v.includes('class="profile-charts"')){
       for(const cls of ['profile-recent','profile-hands']){const node=new Element('div');node.className=cls;this.append(node)}
     }
@@ -60,8 +59,19 @@ test('联机大厅、等待房间和同桌音量设置共用存储',async()=>{
     assert.ok(!screen.all().some(n=>n.tag==='button'&&n.textContent==='观战'));
     assert.equal(list.querySelector('.room-empty').children[1].textContent,'房间列表为空，开个房间邀请大家吧');
     assert.ok(!screen.all().some(n=>n.textContent==='设置'||n.textContent==='音量设置'));
+    const checkSettings=(first='画面设置')=>{
+      assert.ok(body.button('下载中心'));
+      assert.equal(body.button(first)['aria-pressed'],'true');
+      body.button('音频设置').onclick();
+      assert.equal(body.button('音频设置')['aria-pressed'],'true');
+      assert.equal(body.querySelector('.display-options').hidden,true);
+      body.button('画面设置').onclick();
+      assert.equal(body.querySelector('.display-options').hidden,false);
+    };
+    screen.querySelector('.mini settings-gear').onclick();checkSettings();
+    body.querySelector('dialog').close();
     const {openAccount}=await import('../js/account.js');
-    openAccount(shell.profile);await tick();
+    openAccount(shell.profile);await tick();checkSettings();
     assert.equal(inputs().length,4);
     assert.ok(!body.all().some(n=>n.textContent==='显示牌墙'||n.textContent?.startsWith('牌河 ·')));
     const effects=inputs()[0];effects.value=46;effects.oninput();
@@ -133,7 +143,7 @@ test('联机大厅、等待房间和同桌音量设置共用存储',async()=>{
     assert.deepEqual(shared,['1234','1798423629467']);
     delete window.MJPlayer;
     screen.querySelector('.mini wait-audio settings-gear').onclick();
-    assert.ok(body.button('申请解散房间'));
+    checkSettings('对局设置');assert.ok(body.button('申请解散房间'));
     assert.equal(inputs().length,5);
     assert.ok(!body.all().some(n=>n.textContent==='显示牌墙'||n.textContent?.startsWith('牌河 ·')));
     assert.equal(inputs()[0].value,46);

@@ -1,4 +1,5 @@
 import {gameConfirm,decorateChoice} from './sound.js';
+import {moodImage,restorePacks,autoFetchMood} from './resourcePacks.js';
 import {gameRequest,serverMode} from './store.js';
 import {TILE_NAMES,announce,setClip} from './sound.js';
 
@@ -10,7 +11,19 @@ export const TABLE_PACKS=[
   ['bunhdsmug','稳了'],['abunhdhop','再来一局'],['bunhdsleep','等睡着了'],['bunhdheart','谢谢老板']
 ].map(([file,caption])=>({src:'assets/stickers/'+file+'.png',caption}));
 TABLE_PACKS.push(...['借点手气','让我算算','好险啊','我裂开了','这也行？','谢啦','包在我身上','再搓一圈'].map(
-  (caption,i)=>({caption,src:'assets/table/tile-mood-'+i+'.svg'})));
+  (caption,i)=>({caption,get src(){return moodImage(i);}})));
+if(typeof window!=='undefined'&&globalThis.indexedDB)restorePacks();
+export function emojiPack(index){
+  if(index>=16&&index<24&&moodImage(index-16).startsWith('blob:'))return 'mood';
+}
+export function showEmoji(index,pack,seat,show){
+  const sticker=TABLE_PACKS[index];
+  if(!Number.isInteger(index)||!sticker)return;
+  const mood=index>=16&&index<24?index-16:undefined;
+  // 气泡的生命周期从收到消息时开始，下载完成只替换图片。
+  show(sticker.caption,seat,sticker.src,mood);
+  if(mood!==undefined&&pack==='mood')void autoFetchMood();
+}
 const albumPage=TABLE_PACKS.length/8;
 const stickerTabs=[
   ['小狐狸',TABLE_PACKS[6].src],
@@ -131,7 +144,8 @@ export function showMedia(pop,kind,send,notice){
     const active=()=>pop.children[0]===bar&&pop.classList.contains('show');
     stickerTabs.forEach(([name,src],i)=>{
       const tab=btn('',()=>{stickerPage=i;managing=false;gallery();});
-      const icon=new Image();icon.alt='';icon.src=src;icon.draggable=false;
+      const icon=new Image();icon.alt='';icon.src=i===2?moodImage(6):src;icon.draggable=false;
+      if(i===2)icon.setAttribute?.('data-mood','6');
       tab.append(icon);
       tab.setAttribute('aria-label',name);
       tab.setAttribute('aria-pressed',String(i===stickerPage));
@@ -142,7 +156,9 @@ export function showMedia(pop,kind,send,notice){
       const start=stickerPage*8;
       for(let i=start;i<start+8;i++){
         const {src,caption}=TABLE_PACKS[i],b=btn('',()=>send('emoji',i));
-        const img=new Image();img.src=src;img.alt='';b.title=caption;b.setAttribute('aria-label',caption);b.append(img,document.createTextNode(caption));
+        const img=new Image();img.src=src;img.alt='';
+        if(i>=16)img.setAttribute?.('data-mood',String(i-16));
+        b.title=caption;b.setAttribute('aria-label',caption);b.append(img,document.createTextNode(caption));
       }
       return;
     }
@@ -188,17 +204,8 @@ export function showMedia(pop,kind,send,notice){
               if(active())gallery();
               return;
             }
-            const response=await fetch(item.url,{signal:AbortSignal.timeout(8000)});
-            if(!active())return;
-            if(!response.ok)throw Error('表情已移除');
-            const blob=await response.blob();
-            const data=await new Promise((resolve,reject)=>{
-              const reader=new FileReader();
-              reader.onload=()=>resolve(reader.result);
-              reader.onerror=reader.onabort=()=>reject(Error('表情读取失败'));
-              reader.readAsDataURL(blob);
-            });
-            if(active())send('sticker',0,data);
+            if(!/^\/media\/[a-f0-9]{32}$/.test(item.url))throw Error('表情已移除');
+            send('sticker',0,item.url);
           }catch(e){if(active())notice(e.message);}
           finally{busy=false;b.setAttribute('aria-busy','false');}
         });

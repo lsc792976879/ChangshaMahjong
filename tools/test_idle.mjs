@@ -36,6 +36,18 @@ async function stream(token){
     }finally{clearTimeout(timeout);}
   }};
 }
+async function resumeAndDiscard(token,first){
+  const restored=await stream(token);
+  try{
+    const v=await restored.read('table');
+    assert.equal(v.seq,first.seq);
+    assert.deepEqual(v.snapshot.log,first.snapshot.log);
+    assert.deepEqual(v.choices,first.choices);
+    const a={op:'discard',args:[pickDiscard(Game.fromSnapshot(v.snapshot),0)]};
+    const reply=await post('act',token,{seq:v.seq,roundNo:1,a});
+    assert.ok(reply.ok,reply.msg);
+  }finally{restored.close();}
+}
 try{
   await once(proc.stdout,'data',{signal:AbortSignal.timeout(7000)});
 
@@ -44,6 +56,12 @@ try{
   const stream1=await stream(solo.token);
   const first=await stream1.read('table');
   assert.ok(first.choices.some(c=>c.op==='discard'));
+  // 模拟切后台后连接被系统关闭，等待时间同时超过断线托管和出牌超时。
+  const background=await post('create',null,{key:user.key,solo:true,view:'3d',cfg:{seats:4}});
+  const stream2=await stream(background.token);
+  const paused=await stream2.read('table');
+  assert.ok(paused.choices.some(c=>c.op==='discard'));
+  stream2.close();
   const room=await post('create',null,{key:user.key,view:'3d',cfg:{seats:4}});
   const online=await stream(room.token);
   for(let i=0;i<3;i++)assert.ok((await post('add_bot',room.token)).ok);
@@ -57,15 +75,8 @@ try{
   assert.ok(['discard','win'].includes(move.op));
   online.close();
   stream1.close();
+  await resumeAndDiscard(background.token,paused);
   await restart();
-  const restored=await stream(solo.token);
-  const v=await restored.read('table');
-  assert.equal(v.seq,first.seq);
-  assert.deepEqual(v.snapshot.log,first.snapshot.log);
-  assert.deepEqual(v.choices,first.choices);
-  const a={op:'discard',args:[pickDiscard(Game.fromSnapshot(v.snapshot),0)]};
-  const reply=await post('act',solo.token,{seq:v.seq,roundNo:1,a});
-  assert.ok(reply.ok,reply.msg);
-  restored.close();
-  console.log('IDLE_OK online timeout, solo unchanged and playable after reconnect',Date.now()-t);
+  await resumeAndDiscard(solo.token,first);
+  console.log('IDLE_OK online timeout, solo unchanged and playable after disconnect or restart',Date.now()-t);
 }finally{proc.kill();}

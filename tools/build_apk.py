@@ -44,7 +44,7 @@ STORE_PASSWORD = os.environ.get("MJ_STORE_PASSWORD") or (
 )
 
 ANDROID = ROOT / "android"
-VERSION = '0.5.155'
+VERSION = '0.5.156'
 BUILD = ROOT / ("build_apk_" + VERSION.replace(".", ""))
 DIST = ROOT / "dist"
 ASSETS = BUILD / "assets" / "www"
@@ -95,7 +95,8 @@ def prepare() -> None:
             continue
         dst = ASSETS / item.name
         if item.is_dir():
-            shutil.copytree(item, dst)
+            # 下载中心的可选资源只在服务器分发。
+            shutil.copytree(item, dst, ignore=shutil.ignore_patterns('optional') if item.name == 'assets' else None)
         else:
             shutil.copy2(item, dst)
     if not (ANDROID / "res" / "mipmap-hdpi" / "ic_launcher.png").exists():

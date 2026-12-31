@@ -70,7 +70,7 @@ function feedbackStorage(e){
   if(e.newValue&&e.key?.startsWith(feedbackPrefix(feedbackAccount)))feedbackRetryLater();
 }
 
-const clientVersion='0.5.155';
+const clientVersion='0.5.156';
 export const TABLE_ROOT=serverMode?'/table-v'+clientVersion.split('.').pop()+'/':'';
 
 export function feedbackButton(getContext=()=>({page:'home'})){

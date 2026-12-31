@@ -1,6 +1,7 @@
+import {showPackCenter} from './resourcePacks.js';
 // CC0 samples, see assets/audio/button-sources.txt and kenney.txt.
 let enabled=true,fxContext;
-const sharedLevels=['effects','call','callPack','music','voice','denoise','enabled','gentle','showWall','tidyRiver','largeText','large_showWall','large_gentle','large_tidyRiver'];
+const sharedLevels=['effects','call','music','voice','denoise','enabled','gentle','showWall','tidyRiver','largeText','large_showWall','large_gentle','large_tidyRiver'];
 function nativeLevel(name){
   return sharedLevels.includes(name)?globalThis.window?.MJPlayer?.level?.(name):undefined;
 }
@@ -61,7 +62,10 @@ export function largeTextButton(onChange){
 }
 applyLargePrint();
 globalThis.window?.addEventListener?.('storage',e=>{
-  if(e.key==='mj.audio.largeText')applyLargePrint();
+  if(['mj.audio.largeText','mj.audio.gentle','mj.audio.large_gentle'].includes(e.key)){
+    applyLargePrint();
+    for(const pages of document.querySelectorAll?.('.settings-pages')||[])pages.refreshDisplay?.();
+  }
 });
 const fxFiles={button:'ui-D2',tile:'kenney-click-001'};
 const fxGain={button:.115,tile:.26};
@@ -234,16 +238,11 @@ export const TILE_NAMES = (() => {
   return out;
 })();
 
-const callPacks=[['cs','长沙话 · 女声'],['cnf','普通话 · 女声'],['cnm','普通话 · 男声'],['bj','北京话 · 男声']];
 const callNames=[...TILE_NAMES.slice(0,27),'吃','碰','杠','补','不要','胡了','自摸'];
-function callPackIndex(){
-  const i=Math.round(audioLevel('callPack')*100);
-  return callPacks[i]?i:0;
-}
 export function callSource(text){
-  if(text==='胡哒'||text==='抢杠')return 'assets/audio/calls/'+callPacks[callPackIndex()][0]+'/hu-da.mp3';
+  if(text==='胡哒'||text==='抢杠')return 'assets/audio/calls/cs/hu-da.mp3';
   const id=callNames.indexOf(text);
-  return id<0?null:'assets/audio/calls/'+callPacks[callPackIndex()][0]+'/'+id+'.mp3';
+  return id<0?null:'assets/audio/calls/cs/'+id+'.mp3';
 }
 export function callAction(e){
   if(e.ev==='win')return e.from!=null?'胡哒':'自摸';
@@ -357,6 +356,48 @@ export function volumeSlider(parent,title,key,def,fn){
     show();return {name,field,sync(){field.value=Math.round(audioLevel(key,def)*100);show();}};
   }
 
+// 共用同一层导航，保留音频控件实例，切页不重建房间语音。
+export function settingsPages(audio,{game,account,onDisplay}={}){
+  const pages=document.createElement('div');pages.className='settings-pages';
+  const nav=addVolumeNode(pages,'nav');nav.className='settings-menu';nav.setAttribute('aria-label','设置分类');
+  const content=addVolumeNode(pages,'div');content.className='settings-content';
+  const display=document.createElement('section');display.className='display-options';
+  const downloads=document.createElement('div');downloads.className='packs-center';
+  const entries=[];
+  function entry(name,cls,view){
+    const button=addVolumeNode(nav,'button',name);
+    button.type='button';button.className=cls;
+    button.onclick=()=>pages.select(view);
+    view.setAttribute('aria-label',name);
+    content.append(view);entries.push({button,view});
+  }
+  if(game)entry('对局设置','match-entry',game);
+  entry('画面设置','visual-entry',display);
+  entry('音频设置','sound-entry',audio);
+  entry('下载中心','packs-entry',downloads);
+  if(account)entry('账号设置','account-entry',account);
+  pages.select=(target=entries[0].view)=>{
+    for(const {button,view} of entries){
+      button.setAttribute('aria-pressed',String(view===target));
+      view.hidden=view!==target;
+    }
+    content.scrollTop=0;
+    if(target===downloads)showPackCenter(downloads);
+  };
+  display.append(largeTextButton(()=>{paint();onDisplay?.();}));
+  const gentle=addVolumeNode(display,'button');gentle.type='button';
+  function paint(){
+    const reduced=displayOption('gentle');
+    document.documentElement?.classList.toggle('gentle-motion',reduced);
+    gentle.setAttribute('aria-pressed',String(reduced));
+    gentle.textContent='弱化互动动画 · '+(reduced?'开':'关');
+  }
+  gentle.onclick=()=>{saveLevel(displayKey('gentle'),Number(!displayOption('gentle')));paint();};
+  pages.refreshDisplay=()=>{paint();onDisplay?.();};
+  paint();pages.select();
+  return pages;
+}
+
 export function volumeControls(game,onVoice){
   const heading=addVolumeNode(game,'h3','游戏声音');
   const credit=addVolumeNode(heading,'small','游戏语音由豆包 AI 合成');
@@ -368,17 +409,10 @@ export function volumeControls(game,onVoice){
   };
   const row=addVolumeNode(game,'div');
   row.setAttribute('style','display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px');
-  addVolumeNode(row,'span','报牌语言');
-  const pack=addVolumeNode(row,'select');
-  pack.setAttribute('aria-label','报牌语言和音色');
-  pack.setAttribute('style','flex:1;min-width:0;padding:5px;background:#fff6df;color:#622e0c;border-radius:8px;border:1px solid #e4ab64;font-size:13px');
-  for(const [id,label] of callPacks)addVolumeNode(pack,'option',label).value=id;
-  pack.selectedIndex=callPackIndex();
+  addVolumeNode(row,'span','长沙话 · 女声');
   const demo=addVolumeNode(row,'button','试听');
   demo.type='button';demo.setAttribute('style','padding:5px 8px;font-size:13px;min-width:0');
   demo.onclick=()=>announce('五筒',{force:true,preview:true});
-  decorateChoice(pack);
-  pack.onchange=()=>{saveLevel('callPack',pack.selectedIndex/100);demo.onclick();};
   volumeSlider(game,'背景音乐','music',.19);
   effects.field.onchange=()=>{enableClicks();tableFx('click');};
   return volumeSlider(game,'语音音量','voice',.85,onVoice);

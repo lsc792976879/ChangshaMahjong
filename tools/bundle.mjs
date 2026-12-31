@@ -1,6 +1,7 @@
 // 把 ES module 打包成单个传统脚本（WebView 里 file:// 下不能用 type=module）
 import {createHash} from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync, existsSync, rmSync } from 'node:fs';
+import {resourceCatalog} from '../client/js/resourcePacks.js';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from './vendor/qrcode-terminal/vendor/QRCode/index.js';
@@ -16,6 +17,7 @@ mkdirSync(dist, { recursive: true });
 mkdirSync(join(dist, 'css'), { recursive: true });
 
 const order = ['rules.js', 'game.js', 'logic3d.js','bots.js','progression.js', 'store.js','fortune.js','feedback.js','safeArea.js','updates.js','account.js', 'profile.js', 'sound.js','chiPicker.js', 'ui.js','tableSession.js','dashboard.js','community.js','tableBack.js', 'netui.js', 'shell.js'];
+order.splice(order.indexOf('account.js'),0,'resourcePacks.js');
 const parts = [];
 for (const f of order) {
   let code = readFileSync(join(client, 'js', f), 'utf8');
@@ -56,6 +58,14 @@ for (const file of [...order, 'render3d.js','callTiming.js','advice.js','audioPa
   cpSync(join(client, 'js', file), join(dist, 'js', file), {recursive:true});
 }
 if (existsSync(join(client, 'assets'))) {
+  // cpSync 是合并复制，退役语音不能从上一次构建混回网页清单或 APK。
+  rmSync(join(dist,'assets/audio/calls'),{recursive:true,force:true});
+  rmSync(join(dist,'assets/optional'),{recursive:true,force:true});
+  for(const pack of resourceCatalog){
+    const bytes=readFileSync(join(client,'assets/optional',pack.file));
+    if(bytes.length!==pack.bytes||createHash('sha256').update(bytes).digest('hex')!==pack.hash)
+      throw Error('下载中心资源与清单不一致 '+pack.file);
+  }
   cpSync(join(client, 'assets'), join(dist, 'assets'), { recursive: true });
 }
 

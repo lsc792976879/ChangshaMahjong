@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
+import {resourceCatalog,checkPack} from '../client/js/resourcePacks.js';
 import WebSocket from '../server/vendor/ws/wrapper.mjs';
 const port=19000+Math.floor(Math.random()*9000);
 const logs=mkdtempSync(join(tmpdir(),'mj-public-'));
@@ -35,6 +36,17 @@ try{
   assert.equal((await post({t:'community',op:'account',name:'游客'})).ok,false);
   const registered=await signup('新牌友');
   const origin='https://appassets.androidplatform.net';
+  const packRead=(path,from=origin)=>fetch(addr+(port+1)+path,{headers:{origin:from,'x-forwarded-proto':'https'}});
+  for(const pack of resourceCatalog){
+    const resource='/assets/optional/'+pack.file;
+    const response=await packRead(resource);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('access-control-allow-origin'),origin);
+    await checkPack(pack,await response.arrayBuffer());
+    assert.equal((await packRead(resource,'https://example.org')).status,403);
+  }
+  assert.equal((await packRead('/assets/table/pavilion.svg')).status,403);
+  console.log('OPTIONAL_PACKS_OK');
   const policy=await fetch(addr+(port+1)+'/app-version.json',{headers:{origin,'x-forwarded-proto':'https'}});
   assert.equal(policy.headers.get('access-control-allow-origin'),origin);
   assert.equal(policy.headers.get('cache-control'),'no-store');

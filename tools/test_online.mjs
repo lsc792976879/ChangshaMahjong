@@ -442,8 +442,23 @@ try{
           await streams[0].read('social');
           await new Promise(resolve=>setTimeout(resolve,730));
           assert.equal((await post('social',a.token,{kind:'emoji',index:24})).ok,false);
-          assert.ok((await post('social',a.token,{kind:'emoji',index:23})).ok);
-          for(const stream of streams)assert.equal((await stream.read('social')).index,23);
+          const shared=await post('community',null,{op:'shareSticker',key:user.key,image});
+          const avatar=await post('community',null,{op:'avatar',key:user.key,image});
+          assert.ok(shared.url&&avatar.avatar);
+          for(const bad of [avatar.avatar,'/media/'+'0'.repeat(32),'https://invalid.example/asset']){
+            assert.equal((await post('social',b.token,{kind:'sticker',image:bad})).ok,false);
+          }
+          assert.ok((await post('social',b.token,{kind:'sticker',image:shared.url})).ok);
+          for(const stream of streams)assert.equal((await stream.read('social')).image,shared.url);
+          const before=await post('sync',a.token);
+          assert.ok((await post('social',a.token,{kind:'emoji',index:23,pack:'mood',duration:999999,url:'ignore'})).ok);
+          for(const stream of streams){
+            const event=await stream.read('social');
+            assert.deepEqual([event.index,event.pack,event.duration,event.url],[23,'mood',undefined,undefined]);
+          }
+          const after=await post('sync',a.token);
+          assert.deepEqual(after.round.actions,before.round.actions);
+          assert.deepEqual(after.snapshot,before.snapshot);
           await new Promise(resolve=>setTimeout(resolve,730));
           for(const [to,index] of [[0,0],[4,0],[1,6],[1,4.5],[1,-1],[1.5,1]])
             assert.equal((await post('social',a.token,{kind:'gesture',to,index})).ok,false);

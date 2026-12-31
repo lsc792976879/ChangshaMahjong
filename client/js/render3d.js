@@ -3072,7 +3072,7 @@ function requestDissolve(){
   });
 }
 
-import {PHRASES,TABLE_PACKS,showMedia} from './tableMedia.js';
+import {PHRASES,emojiPack,showEmoji,showMedia} from './tableMedia.js';
 const seatEls = [null, null, null, null];
 const turnLine=document.createElement('div');
 turnLine.className='discard-cue';
@@ -3286,18 +3286,21 @@ function showQPop(kind){
   if(qPop.classList.contains('show')&&qPop.dataset.kind===kind){qPop.classList.remove('show');return;}
   showMedia(qPop,kind,(kind,index,image)=>{
     qPop.classList.remove('show');
-    if(online)bridge.request('social',{kind,index,image});
+    if(online)bridge.request('social',{kind,index,image,pack:kind==='emoji'?emojiPack(index):undefined});
     else receiveSocial({seat:0,kind,index,image});
   },notice);
   fitQuickPanel();
 }
-function spawnBubble(text,s,image){
+function spawnBubble(text,s,image,mood){
   const r=seatEls[s].getBoundingClientRect();
   document.getElementById('chat'+s)?.remove();
   const b=document.createElement('div');
   b.id='chat'+s;b.className='seat-chat';
   if(image){
-    const img=new Image();img.src=image;img.alt=text||'相册表情';b.append(img);
+    const img=new Image();img.decoding='async';
+    if(mood!==undefined)img.dataset.mood=String(mood);
+    img.onerror=()=>{img.onerror=null;img.src='assets/table/tile-mood-'+(mood??0)+'.svg';};
+    img.src=image;img.alt=text||'相册表情';b.append(img);
     if(text){b.classList.add('pack-sent');b.append(document.createTextNode(text));}
   }else{
     b.textContent=text;
@@ -3667,7 +3670,7 @@ function playGesture(from,to,index){
     }
   },duration*.39);
 }
-function receiveSocial({seat,kind,index,image,to}){
+function receiveSocial({seat,kind,index,image,to,pack}){
   const s=(seat-(onlineRoom?.mySeat||0)+4)%4;
   if(kind==='gesture'){
     if(mutedGestures.has(s)||!Number.isInteger(index)||!GESTURES[index]||document.hidden)return;
@@ -3677,12 +3680,12 @@ function receiveSocial({seat,kind,index,image,to}){
     }
     return playGesture(s,target,index);
   }
-  if(kind==='sticker')return spawnBubble('',s,image);
-  if(kind==='emoji'){
-    const sticker=TABLE_PACKS[index];
-    if(sticker)spawnBubble(sticker.caption,s,sticker.src);
+  if(kind==='sticker'){
+    if(typeof image==='string'&&(/^\/media\/[a-f0-9]{32}$/.test(image)||/^data:image\/(?:webp|png);base64,/.test(image)))
+      spawnBubble('',s,image);
     return;
   }
+  if(kind==='emoji')return showEmoji(index,pack,s,spawnBubble);
   const line=PHRASES[index];
   if(!line)return;
   spawnBubble(line,s);playPhrase(index,line);

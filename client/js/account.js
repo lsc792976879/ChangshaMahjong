@@ -2,21 +2,24 @@ import {deviceProof,saveDeviceProof,browserDevice,portraitPage,portraitOrder,loc
 
 import {feedbackButton} from './feedback.js';
 import {updateButton} from './updates.js';
-import {largeTextButton,volumeControls,volumeSlider} from './sound.js';
+import {settingsPages,volumeControls,volumeSlider} from './sound.js';
 export function openVolumeSettings(room){
   const dialog=document.createElement('dialog');
   dialog.className='club-dialog account-panel volume-only';
   dialog.setAttribute('aria-label','设置');
-  dialog.innerHTML='<header><strong>设置</strong><button type="button">关闭</button></header><div><section class="home-volumes"></section></div>';
-  const panel=dialog.querySelector('section');
-  volumeControls(panel);
-  const close=dialog.querySelector('button');
-  const header=dialog.querySelector('header');
-  if(header){
-    header.insertBefore(largeTextButton(),close);
-    header.insertBefore(updateButton(dialog,!!room),close);
-    header.insertBefore(feedbackButton(()=>({page:'waiting',code:room?.code})),close);
+  const header=document.createElement('header'),title=document.createElement('strong'),close=document.createElement('button');
+  title.textContent='设置';close.type='button';close.textContent='关闭';
+  header.append(title,updateButton(dialog,!!room),feedbackButton(()=>({page:room?'waiting':'home',code:room?.code})),close);
+  const panel=document.createElement('section'),audio=document.createElement('div'),content=document.createElement('div');
+  panel.className='home-volumes';volumeControls(panel);
+  const game=room?document.createElement('div'):null;
+  if(game){
+    game.className='match-options';
+    const label=document.createElement('strong');
+    label.textContent='房间 '+room.code;
+    game.append(label);
   }
+  audio.append(panel);content.append(settingsPages(audio,{game}));dialog.append(header,content);
   const members=document.createElement('section');
   members.className='home-volumes';
   let last;
@@ -163,7 +166,7 @@ export function openAccount(profile,loginOnly=false,page='home'){
   if(!loginOnly){
     const close=button('×',()=>box.close());
     close.setAttribute('aria-label','关闭设置');
-    row.append(largeTextButton(),updateButton(box),feedbackButton(()=>({page})),close);
+    row.append(updateButton(box),feedbackButton(()=>({page})),close);
   }
   else box.oncancel=e=>e.preventDefault();
   box.append(row,content,status);box.onclose=()=>box.remove();document.body.append(box);box.showModal();
@@ -278,16 +281,16 @@ export function openAccount(profile,loginOnly=false,page='home'){
     volumeControls(levels);
     const userRow=node('div');userRow.className='account-current';
     userRow.append(node('b',profile.nick),button('切换用户',playerForm,true));
-    const actions=[levels,userRow];
-    if(!serverMode){
-      if(window.MJPlayer?.buildCode?.()>=122)
-        actions.push(button('生成一次性登录码',()=>{location.href='/web-login';}));
-      show('设置',...actions);return;
-    }
-    if(secure)actions.push(button('生成一次性登录码',showCode));
-    show('设置',...actions);
+    const account=node('div');account.className='account-options';account.append(userRow);
+    if(!serverMode&&window.MJPlayer?.buildCode?.()>=122)
+      account.append(button('生成一次性登录码',()=>{location.href='/web-login';}));
+    if(serverMode&&secure)account.append(button('生成一次性登录码',showCode));
+    show('设置',settingsPages(levels,{account}));
+    if(!serverMode)return;
     const extras=[];
-    const {list}=await accountRequest({t:'resumeList'});
+    let list;
+    try{({list}=await accountRequest({t:'resumeList'}));}
+    catch{account.append(node('small','暂时无法读取未结束的对局'));return;}
     if(!levels.isConnected)return;
     for(const r of list){
       const mode=r.solo?(r.practice||'off'):null;
@@ -299,13 +302,13 @@ export function openAccount(profile,loginOnly=false,page='home'){
       }));
     }
     if(location.hostname==='127.0.0.1'){
-      const state=await (await fetch('/health')).json();
+      const state=await fetch('/health').then(r=>r.json()).catch(()=>({}));
       if(state.publicUrl){
         const link=field('公网入口');link.readOnly=true;link.value=state.publicUrl+'/';
         extras.push(node('hr'),link,button('复制公网地址',async()=>{await navigator.clipboard.writeText(link.value);status.textContent='已复制';}));
       }else extras.push(node('small','公网暂未连接'));
     }
-    if(levels.isConnected)content.append(...extras);
+    if(levels.isConnected)account.append(...extras);
   }
   if(loginOnly&&serverMode&&lastNick&&deviceProof(lastNick)){
     show('在本机登录',node('b',lastNick),node('small','登录后，另一台设备将下线。'),

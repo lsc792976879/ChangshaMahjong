@@ -229,6 +229,10 @@ export function openNet(shell, screen,solo=null) {
     clearTimeout(lobbyTick);
     screen.replaceChildren();
     shell.header(screen,'联机大厅',()=>{close();shell.view='lobby';shell.render();});
+    const settings=el('button','mini settings-gear');
+    settings.setAttribute('aria-label','设置');
+    settings.onclick=()=>{roomAudio=openVolumeSettings();};
+    screen.querySelector('.lobby-head').append(settings);
     const actions=el('div','club-tools');
     const create=el('button','act primary','＋ 创建房间');
     const code=el('input','nick');code.placeholder='四位房间码';code.maxLength=4;code.inputMode='numeric';
@@ -413,7 +417,7 @@ export function openNet(shell, screen,solo=null) {
       if(!observing){
         const btn=el('button','','申请解散房间');
         btn.onclick=()=>{roomAudio.close();showVote(true);};
-        roomAudio.querySelector('section').before(btn);
+        roomAudio.querySelector('.match-options').append(btn);
       }
     };
     if(roomAudio?.open)roomAudio.updateSeats(room);

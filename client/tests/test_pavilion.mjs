@@ -43,9 +43,9 @@ test('抓鸟只移动真实牌墩，墙底和海底补牌不重复移牌',()=>{
   assert.equal(birds.length,4);assert.equal(new Set(birds).size,1);
   assert.deepEqual(g.drawBirds(4,9),[9,9,9,9]);assert.deepEqual(g.birdSlots,[]);
 });
-test('四种人声均备齐牌面和吃碰杠补，区分点炮、自摸与杠上花',()=>{
-  for(const pack of ['cs','cnf','cnm','bj'])for(let i=0;i<34;i++)
-    assert.ok(statSync(new URL('../assets/audio/calls/'+pack+'/'+i+'.mp3',import.meta.url)).size>200);
+test('长沙话备齐牌面和吃碰杠补，区分点炮、自摸与杠上花',()=>{
+  for(let i=0;i<34;i++)
+    assert.ok(statSync(new URL('../assets/audio/calls/cs/'+i+'.mp3',import.meta.url)).size>200);
   for(const [kind,line] of Object.entries({chi:'吃',peng:'碰',gang:'杠',bu:'补',kai_gang:'杠'}))
     assert.equal(callAction({ev:kind==='kai_gang'?'declare':'claim',kind}),line);
   assert.equal(callAction({ev:'win',from:0,rob:true}),'胡哒');
